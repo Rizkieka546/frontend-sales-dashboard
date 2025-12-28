@@ -1,4 +1,8 @@
-import { TrendingUp, TrendingDown, type LucideIcon } from "lucide-react";
+import {
+  TrendingUp,
+  TrendingDown,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface StatCardProps {
@@ -7,16 +11,14 @@ interface StatCardProps {
   icon: LucideIcon;
   trend?: number;
   accentColor: "primary" | "info" | "warning" | "success";
+  trendLabel?: string; // default: vs bulan lalu
 }
 
-/**
- * Accent color system (VALID Tailwind)
- */
 const accentStyles = {
   primary: {
-    bar: "bg-emerald-600",
-    iconBg: "bg-emerald-100 dark:bg-emerald-900/30",
-    iconText: "text-emerald-600 dark:text-emerald-400",
+    bar: "bg-indigo-600",
+    iconBg: "bg-indigo-100 dark:bg-indigo-900/30",
+    iconText: "text-indigo-600 dark:text-indigo-400",
   },
   info: {
     bar: "bg-sky-500",
@@ -29,9 +31,9 @@ const accentStyles = {
     iconText: "text-amber-600 dark:text-amber-400",
   },
   success: {
-    bar: "bg-green-600",
-    iconBg: "bg-green-100 dark:bg-green-900/30",
-    iconText: "text-green-600 dark:text-green-400",
+    bar: "bg-emerald-600",
+    iconBg: "bg-emerald-100 dark:bg-emerald-900/30",
+    iconText: "text-emerald-600 dark:text-emerald-400",
   },
 };
 
@@ -41,62 +43,88 @@ export default function StatCard({
   icon: Icon,
   trend,
   accentColor,
+  trendLabel = "vs bulan lalu",
 }: StatCardProps) {
-  const isPositive = trend !== undefined && trend >= 0;
-  const TrendIcon = isPositive ? TrendingUp : TrendingDown;
+  const isNumberTrend = typeof trend === "number";
+  const isPositive = isNumberTrend && trend > 0;
+  const isNegative = isNumberTrend && trend < 0;
 
   return (
-    <div className="group relative overflow-hidden rounded-lg border border-slate-200 bg-white p-5 transition-all duration-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex items-start justify-between">
-        <div className="space-y-3">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+    <section
+      aria-label={label}
+      className="
+        group relative overflow-hidden rounded-xl
+        border border-slate-200 dark:border-slate-800
+        bg-white dark:bg-slate-900
+        p-4 sm:p-5
+        transition-shadow duration-300
+        hover:shadow-md
+      "
+    >
+      <div className="flex items-start justify-between gap-3 min-w-0">
+        {/* CONTENT */}
+        <div className="flex-1 min-w-0 space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
             {label}
           </p>
 
-          <p className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            {value}
-          </p>
+          <div className="space-y-1">
+            <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 truncate">
+              {value}
+            </p>
 
-          {trend !== undefined && (
-            <div
-              className={cn(
-                "flex items-center gap-1 text-sm font-medium",
-                isPositive
-                  ? "text-green-600 dark:text-green-400"
-                  : "text-red-600 dark:text-red-400"
-              )}
-            >
-              <TrendIcon className="h-4 w-4" />
-              <span>{Math.abs(trend)}%</span>
-              <span className="font-normal text-slate-500 dark:text-slate-400">
-                vs last month
-              </span>
-            </div>
-          )}
+            {isNumberTrend && (
+              <div
+                className={cn(
+                  "flex items-center gap-1 text-xs sm:text-sm font-semibold",
+                  isPositive && "text-emerald-600 dark:text-emerald-400",
+                  isNegative && "text-rose-600 dark:text-rose-400",
+                  trend === 0 &&
+                    "text-slate-500 dark:text-slate-400"
+                )}
+              >
+                {isPositive && (
+                  <TrendingUp className="h-4 w-4 flex-shrink-0" />
+                )}
+                {isNegative && (
+                  <TrendingDown className="h-4 w-4 flex-shrink-0" />
+                )}
+
+                <span>{Math.abs(trend)}%</span>
+                <span className="font-normal truncate">
+                  {trendLabel}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
 
+        {/* ICON */}
         <div
           className={cn(
-            "rounded-lg p-2.5",
+            "flex-shrink-0 rounded-lg p-2 sm:p-3",
             accentStyles[accentColor].iconBg
           )}
         >
           <Icon
             className={cn(
-              "h-5 w-5",
+              "h-5 w-5 sm:h-6 sm:w-6",
               accentStyles[accentColor].iconText
             )}
+            aria-hidden
           />
         </div>
       </div>
 
-      {/* Accent bar */}
+      {/* ACCENT BAR */}
       <div
         className={cn(
-          "absolute bottom-0 left-0 h-1 w-full opacity-0 transition-opacity duration-200 group-hover:opacity-100",
+          "absolute inset-x-0 bottom-0 h-1",
+          "origin-left scale-x-0 transition-transform duration-300",
+          "group-hover:scale-x-100",
           accentStyles[accentColor].bar
         )}
       />
-    </div>
+    </section>
   );
 }

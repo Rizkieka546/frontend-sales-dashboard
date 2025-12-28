@@ -5,8 +5,16 @@ import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
-export default function DashboardHeader() {
-  const { theme, setTheme } = useTheme();
+interface DashboardHeaderProps {
+  title: string;
+  description?: string;
+}
+
+export default function DashboardHeader({
+  title,
+  description,
+}: DashboardHeaderProps) {
+  const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -14,46 +22,56 @@ export default function DashboardHeader() {
   }, []);
 
   if (!mounted) {
+    // Hindari hydration mismatch total
     return (
-      <header className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
-            Sales Analytics Dashboard
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Overview of sales performance
-          </p>
-        </div>
+      <header className="border-b border-slate-200 dark:border-slate-800 pb-6">
+        <div className="h-8 w-48 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
       </header>
     );
   }
 
-  const isDark = theme === "dark";
+  const isDark = resolvedTheme === "dark";
 
   return (
-    <header className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
-          Sales Analytics Dashboard
+    <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 dark:border-slate-800 pb-6">
+      {/* Left */}
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-3xl">
+          {title}
         </h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          Overview of sales performance
-        </p>
+
+        {description && (
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+            {description}
+          </p>
+        )}
       </div>
 
-      <Button
-        variant="outline"
-        size="icon"
-        onClick={() => setTheme(isDark ? "light" : "dark")}
-        className="mt-4 h-9 w-9 shrink-0 sm:mt-0"
-        aria-label="Toggle theme"
-      >
-        {isDark ? (
-          <Sun className="h-4 w-4" />
-        ) : (
-          <Moon className="h-4 w-4" />
-        )}
-      </Button>
+      {/* Right */}
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => setTheme(isDark ? "light" : "dark")}
+          className="
+            h-10 w-10 rounded-full
+            bg-white dark:bg-slate-900
+            shadow-sm
+            transition-all
+            hover:scale-105
+            focus-visible:ring-2
+            focus-visible:ring-slate-400
+            dark:focus-visible:ring-slate-600
+          "
+          aria-label="Toggle theme"
+        >
+          {isDark ? (
+            <Sun className="h-5 w-5 text-yellow-500" />
+          ) : (
+            <Moon className="h-5 w-5 text-slate-700 dark:text-slate-300" />
+          )}
+        </Button>
+      </div>
     </header>
   );
 }

@@ -12,23 +12,36 @@ import {
 interface CategoryData {
   category: string;
   total_amount: number;
+  [key: string]: string | number;
 }
+
 
 interface CategoryPieChartProps {
   data: CategoryData[];
 }
 
-/**
- * Explicit Tailwind-compatible colors
- */
 const COLORS = [
-  "#10b981", // emerald-500
-  "#0ea5e9", // sky-500
-  "#f59e0b", // amber-500
-  "#8b5cf6", // violet-500
-  "#ef4444", // red-500
+  "#6366f1", // indigo
+  "#10b981", // emerald
+  "#f59e0b", // amber
+  "#0ea5e9", // sky
+  "#f43f5e", // rose
+  "#8b5cf6", // violet
 ];
 
+/* ======================
+   Helpers
+====================== */
+const formatIDR = (value: number) =>
+  new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0,
+  }).format(value);
+
+/* ======================
+   Tooltip
+====================== */
 function CustomTooltip({
   active,
   payload,
@@ -39,71 +52,101 @@ function CustomTooltip({
   if (!active || !payload?.length) return null;
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+    <div className="rounded-lg border border-slate-200 bg-white/90 p-3 shadow-lg backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
       <p className="text-xs text-slate-500 dark:text-slate-400">
         {payload[0].name}
       </p>
-      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-        ${payload[0].value.toLocaleString()}
+      <p className="text-sm font-bold text-slate-900 dark:text-slate-50">
+        {formatIDR(payload[0].value)}
       </p>
     </div>
   );
 }
 
+/* ======================
+   Legend
+====================== */
 function CustomLegend({ payload }: any) {
+  if (!payload?.length) return null;
+
   return (
-    <ul className="flex flex-wrap justify-center gap-4 pt-4">
+    <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 pt-4 text-xs">
       {payload.map((entry: any, index: number) => (
         <li
           key={`legend-${index}`}
-          className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400"
+          className="flex items-center gap-2 text-slate-600 dark:text-slate-400"
         >
           <span
-            className="h-3 w-3 rounded-full"
+            className="h-2.5 w-2.5 rounded-full"
             style={{ backgroundColor: entry.color }}
           />
-          {entry.value}
+          <span className="truncate max-w-[120px]">
+            {entry.value}
+          </span>
         </li>
       ))}
     </ul>
   );
 }
 
-export default function CategoryPieChart({
-  data,
-}: CategoryPieChartProps) {
+/* ======================
+   Main Component
+====================== */
+export default function CategoryPieChart({ data }: CategoryPieChartProps) {
+  if (!data || data.length === 0) {
+    return (
+      <div className="flex h-[300px] items-center justify-center text-sm text-slate-500">
+        Tidak ada data kategori
+      </div>
+    );
+  }
+
+  const totalAmount = data.reduce(
+    (sum, item) => sum + item.total_amount,
+    0
+  );
+
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-      <h3 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-100">
-        Sales by Category
-      </h3>
+    <div
+      role="figure"
+      aria-label="Distribusi penjualan per kategori"
+      className="relative h-[300px] w-full"
+    >
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={data}
+            cx="50%"
+            cy="50%"
+            innerRadius={70}
+            outerRadius={100}
+            paddingAngle={4}
+            dataKey="total_amount"
+            nameKey="category"
+            strokeWidth={0}
+          >
+            {data.map((_, index) => (
+              <Cell
+                key={`cell-${index}`}
+                fill={COLORS[index % COLORS.length]}
+                className="transition-opacity hover:opacity-80"
+              />
+            ))}
+          </Pie>
 
-      <div className="relative w-full min-h-[280px]">
-        <ResponsiveContainer width="100%" aspect={1}>
-          <PieChart>
-            <Pie
-              data={data}
-              cx="50%"
-              cy="45%"
-              innerRadius={60}
-              outerRadius={90}
-              paddingAngle={3}
-              dataKey="total_amount"
-              nameKey="category"
-            >
-              {data.map((_, index) => (
-                <Cell
-                  key={`cell-${index}`}
-                  fill={COLORS[index % COLORS.length]}
-                  stroke="none"
-                />
-              ))}
-            </Pie>
+          <Tooltip content={<CustomTooltip />} />
+          <Legend content={<CustomLegend />} />
+        </PieChart>
+      </ResponsiveContainer>
 
-            <Tooltip content={<CustomTooltip />} />
-            <Legend content={<CustomLegend />} />
-          </PieChart>
-        </ResponsiveContainer>
+      {/* Center Label */}
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span className="text-xs uppercase text-slate-400">
+          Total
+        </span>
+        <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+          {formatIDR(totalAmount)}
+        </span>
       </div>
     </div>
   );
