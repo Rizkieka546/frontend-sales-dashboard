@@ -54,7 +54,7 @@ export default async function DashboardPage() {
           
           {/* HEADER */}
           <DashboardHeader
-            title="Panel Ikhtisar"
+            title="Sales Dashboard Eka"
             description="Pantau performa penjualan harian dan tren tahunan secara menyeluruh."
           />
 
